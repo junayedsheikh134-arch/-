@@ -1,0 +1,6 @@
+{
+  "name": "Friend Zone",
+  "description": "Friend Zone — চ্যাট, গ্রুপ, সদস্য যোগ, ভয়েস মেসেজ, কল, ভিডিও, হিস্টরি, ক্যামেরা, ফলো ও প্রোফাইল সেটিংস।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

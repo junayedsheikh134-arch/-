@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAFI BHAI GC — যোগ দিন</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      background: #f3f6fb;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .form-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    h2 { margin: 0 0 6px; color: #1a2b49; font-size: 22px; }
+    .subtitle { margin: 0 0 20px; color: #5b6b82; font-size: 14px; line-height: 1.5; }
+    .field { margin-bottom: 16px; }
+    label.title {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #1f2937;
+      font-size: 14px;
+    }
+    .req { color: #dc2626; margin-left: 3px; }
+    input[type="text"], input[type="email"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #ffffff;
+      color: #1f2937;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    input.invalid, select.invalid {
+      border-color: #dc2626;
+      background: #fffafa;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .option-group.invalid {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .option-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: #2563eb;
+      margin: 0;
+      cursor: pointer;
+    }
+    .error-msg {
+      display: none;
+      margin-top: 6px;
+      font-size: 13px;
+      color: #dc2626;
+      font-weight: 500;
+    }
+    .error-msg.visible {
+      display: block;
+    }
+    .error-summary {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .error-summary.visible {
+      display: block;
+    }
+    .error-summary strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .error-summary ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    button[type="submit"] {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button[type="submit"]:hover { background: #1d4ed8; }
+    button[type="submit"]:active { transform: scale(0.99); }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .success-box {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .success-box.visible { display: block; }
+    .success-box h3 { margin: 0 0 6px; font-size: 17px; color: #065f46; }
+    .success-box p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+    .summary-row {
+      font-size: 13.5px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #a7f3d0;
+      color: #064e3b;
+    }
+    .summary-row:last-of-type { border-bottom: none; }
+    .terms-wrap {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .terms-wrap.invalid {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+  </style>
+</head>
+<body>
+  <main class="form-card">
+    <h2>RAFI BHAI GC — যোগ দিন</h2>
+    <p class="subtitle">নিচের আবশ্যক তথ্যগুলো সঠিকভাবে পূরণ করে RAFI BHAI GC কমিউনিটিতে যুক্ত হোন।</p>
+
+    <div id="errorSummary" class="error-summary" role="alert" aria-live="polite">
+      <strong>অনুগ্রহ করে নিচের ত্রুটিগুলো ঠিক করুন:</strong>
+      <ul id="errorSummaryList"></ul>
+    </div>
+
+    <form id="joinForm" novalidate>
+      <div class="field">
+        <label class="title" for="fullName">পূর্ণ নাম <span class="req">*</span></label>
+        <input type="text" id="fullName" name="fullName" placeholder="যেমন: রাফি আহমেদ" required />
+        <div id="fullNameError" class="error-msg" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <label class="title" for="email">ইমেইল ঠিকানা <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="name@example.com" required />
+        <div id="emailError" class="error-msg" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <label class="title" for="group">গ্রুপ নির্বাচন করুন <span class="req">*</span></label>
+        <select id="group" name="group" required>
+          <option value="">-- একটি গ্রুপ বেছে নিন --</option>
+          <option value="RAFI BHAI GC — মূল আড্ডা">RAFI BHAI GC — মূল আড্ডা</option>
+          <option value="গেমিং ও মজা">গেমিং ও মজা</option>
+          <option value="ফটোগ্রাফি ও রিলস">ফটোগ্রাফি ও রিলস</option>
+          <option value="ইভেন্ট ও মিটআপ">ইভেন্ট ও মিটআপ</option>
+          <option value="সহায়তা ও আলোচনা">সহায়তা ও আলোচনা</option>
+        </select>
+        <div id="groupError" class="error-msg" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <label class="title">অংশগ্রহণের ধরন <span class="req">*</span></label>
+        <div id="roleGroup" class="option-group" role="radiogroup" aria-required="true">
+          <label class="option-item">
+            <input type="radio" name="role" value="সদস্য" />
+            <span>সাধারণ সদস্য</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="role" value="স্বেচ্ছাসেবক" />
+            <span>স্বেচ্ছাসেবক</span>
+          </label>
+          <label class="option-item">
+            <input type="radio" name="role" value="মডারেটর" />
+            <span>মডারেটর আবেদনকারী</span>
+          </label>
+        </div>
+        <div id="roleError" class="error-msg" role="alert"></div>
+      </div>
+
+      <div class="field">
+        <label class="title">আগ্রহের বিষয়সমূহ (ঐচ্ছিক)</label>
+        <div class="option-group">
+          <label class="option-item">
+            <input type="checkbox" name="interests" value="আলোচনা" />
+            <span>নিয়মিত আলোচনা</span>
+          </label>
+          <label class="option-item">
+            <input type="checkbox" name="interests" value="ইভেন্ট" />
+            <span>অনলাইন ইভেন্ট ও ওয়ার্কশপ</span>
+          </label>
+          <label class="option-item">
+            <input type="checkbox" name="interests" value="নেটওয়ার্কিং" />
+            <span>নেটওয়ার্কিং ও মেন্টরশিপ</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div id="termsWrap" class="terms-wrap">
+          <label class="option-item">
+            <input type="checkbox" id="terms" name="terms" required />
+            <span>আমি গ্রুপের নিয়ম ও শর্তাবলিতে সম্মত <span class="req">*</span></span>
+          </label>
+        </div>
+        <div id="termsError" class="error-msg" role="alert"></div>
+      </div>
+
+      <button type="submit">গ্রুপে যোগ দিন</button>
+      <button type="button" id="resetBtn" class="btn-secondary">রিসেট করুন</button>
+    </form>
+
+    <section id="successBox" class="success-box" aria-live="polite">
+      <h3>অভিনন্দন! আপনার নিবন্ধন সফল হয়েছে</h3>
+      <p>সকল তথ্য ক্লায়েন্ট-সাইড JavaScript ভ্যালিডেশনে উত্তীর্ণ হয়েছে।</p>
+      <div id="successDetails"></div>
+      <button type="button" id="newJoinBtn" class="btn-secondary">নতুন আবেদন করুন</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('joinForm');
+      const fullNameInput = document.getElementById('fullName');
+      const emailInput = document.getElementById('email');
+      const groupSelect = document.getElementById('group');
+      const roleGroup = document.getElementById('roleGroup');
+      const termsCheckbox = document.getElementById('terms');
+      const termsWrap = document.getElementById('termsWrap');
+
+      const errorSummary = document.getElementById('errorSummary');
+      const errorSummaryList = document.getElementById('errorSummaryList');
+      const successBox = document.getElementById('successBox');
+      const successDetails = document.getElementById('successDetails');
+
+      const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+      function setFieldError(el, errorId, message) {
+        const errorEl = document.getElementById(errorId);
+        if (message) {
+          el.classList.add('invalid');
+          el.setAttribute('aria-invalid', 'true');
+          errorEl.textContent = message;
+          errorEl.classList.add('visible');
+        } else {
+          el.classList.remove('invalid');
+          el.removeAttribute('aria-invalid');
+          errorEl.textContent = '';
+          errorEl.classList.remove('visible');
+        }
+      }
+
+      function validateFullName() {
+        const value = fullNameInput.value.trim();
+        if (!value) {
+          setFieldError(fullNameInput, 'fullNameError', 'পূর্ণ নাম লেখা আবশ্যক।');
+          return 'পূর্ণ নাম লেখা আবশ্যক।';
+        }
+        if (value.length < 2) {
+          setFieldError(fullNameInput, 'fullNameError', 'নাম কমপক্ষে ২ অক্ষরের হতে হবে।');
+          return 'নাম কমপক্ষে ২ অক্ষরের হতে হবে।';
+        }
+        setFieldError(fullNameInput, 'fullNameError', '');
+        return '';
+      }
+
+      function validateEmail() {
+        const value = emailInput.value.trim();
+        if (!value) {
+          setFieldError(emailInput, 'emailError', 'ইমেইল ঠিকানা লেখা আবশ্যক।');
+          return 'ইমেইল ঠিকানা লেখা আবশ্যক।';
+        }
+        if (!EMAIL_REGEX.test(value)) {
+          const msg = 'সঠিক ইমেইল ঠিকানা লিখুন (যেমন: name@example.com)।';
+          setFieldError(emailInput, 'emailError', msg);
+          return msg;
+        }
+        setFieldError(emailInput, 'emailError', '');
+        return '';
+      }
+
+      function validateGroup() {
+        if (!groupSelect.value) {
+          setFieldError(groupSelect, 'groupError', 'অনুগ্রহ করে একটি গ্রুপ নির্বাচন করুন।');
+          return 'অনুগ্রহ করে একটি গ্রুপ নির্বাচন করুন।';
+        }
+        setFieldError(groupSelect, 'groupError', '');
+        return '';
+      }
+
+      function validateRole() {
+        const checked = form.querySelector('input[name="role"]:checked');
+        if (!checked) {
+          setFieldError(roleGroup, 'roleError', 'অংশগ্রহণের ধরন নির্বাচন করা আবশ্যক।');
+          return 'অংশগ্রহণের ধরন নির্বাচন করা আবশ্যক।';
+        }
+        setFieldError(roleGroup, 'roleError', '');
+        return '';
+      }
+
+      function validateTerms() {
+        if (!termsCheckbox.checked) {
+          setFieldError(termsWrap, 'termsError', 'যোগ দিতে নিয়ম ও শর্তাবলিতে সম্মতি দিন।');
+          return 'যোগ দিতে নিয়ম ও শর্তাবলিতে সম্মতি দিন।';
+        }
+        setFieldError(termsWrap, 'termsError', '');
+        return '';
+      }
+
+      function renderSummaryErrors(errors) {
+        errorSummaryList.textContent = '';
+        if (errors.length === 0) {
+          errorSummary.classList.remove('visible');
+          return;
+        }
+        errors.forEach(function (err) {
+          const li = document.createElement('li');
+          li.textContent = err.message;
+          errorSummaryList.appendChild(li);
+        });
+        errorSummary.classList.add('visible');
+      }
+
+      function appendSummaryRow(label, value) {
+        const row = document.createElement('div');
+        row.className = 'summary-row';
+        const strong = document.createElement('strong');
+        strong.textContent = label + ': ';
+        row.appendChild(strong);
+        row.appendChild(document.createTextNode(value));
+        successDetails.appendChild(row);
+      }
+
+      function clearAllState() {
+        form.reset();
+        setFieldError(fullNameInput, 'fullNameError', '');
+        setFieldError(emailInput, 'emailError', '');
+        setFieldError(groupSelect, 'groupError', '');
+        setFieldError(roleGroup, 'roleError', '');
+        setFieldError(termsWrap, 'termsError', '');
+        renderSummaryErrors([]);
+        successBox.classList.remove('visible');
+        form.style.display = 'block';
+      }
+
+      fullNameInput.addEventListener('input', validateFullName);
+      emailInput.addEventListener('input', validateEmail);
+      groupSelect.addEventListener('change', validateGroup);
+      form.querySelectorAll('input[name="role"]').forEach(function (radio) {
+        radio.addEventListener('change', validateRole);
+      });
+      termsCheckbox.addEventListener('change', validateTerms);
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const checks = [
+          { el: fullNameInput, message: validateFullName() },
+          { el: emailInput, message: validateEmail() },
+          { el: groupSelect, message: validateGroup() },
+          { el: roleGroup.querySelector('input'), message: validateRole() },
+          { el: termsCheckbox, message: validateTerms() }
+        ];
+
+        const errors = checks.filter(function (c) { return c.message !== ''; });
+        renderSummaryErrors(errors);
+
+        if (errors.length > 0) {
+          successBox.classList.remove('visible');
+          if (errors[0].el && typeof errors[0].el.focus === 'function') {
+            errors[0].el.focus();
+          }
+          return;
+        }
+
+        const selectedRole = form.querySelector('input[name="role"]:checked').value;
+        const interests = Array.from(form.querySelectorAll('input[name="interests"]:checked'))
+          .map(function (cb) { return cb.value; });
+
+        successDetails.textContent = '';
+        appendSummaryRow('নাম', fullNameInput.value.trim());
+        appendSummaryRow('ইমেইল', emailInput.value.trim());
+        appendSummaryRow('গ্রুপ', groupSelect.value);
+        appendSummaryRow('ভূমিকা', selectedRole);
+        if (interests.length > 0) {
+          appendSummaryRow('আগ্রহের বিষয়', interests.join(', '));
+        }
+
+        form.style.display = 'none';
+        successBox.classList.add('visible');
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', clearAllState);
+      document.getElementById('newJoinBtn').addEventListener('click', clearAllState);
+    })();
+  </script>
+</body>
+</html>
