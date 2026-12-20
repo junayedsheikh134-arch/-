@@ -8,15 +8,22 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.GroupAdd
@@ -49,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -70,6 +78,7 @@ import com.example.ui.screens.AccountSetupScreen
 import com.example.ui.screens.CallOverlayScreen
 import com.example.ui.screens.CameraCreateScreen
 import com.example.ui.screens.ChatScreen
+import com.example.ui.screens.DiscoverSearchScreen
 import com.example.ui.screens.HomeChatsScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SettingsScreen
@@ -78,6 +87,10 @@ import com.example.ui.screens.VideosFeedScreen
 import com.example.ui.screens.WelcomeScreen
 import com.example.ui.theme.GroupAppTheme
 import com.example.ui.theme.LocalSemanticColors
+import com.example.ui.theme.TikTokBlack
+import com.example.ui.theme.TikTokCyan
+import com.example.ui.theme.TikTokDarkBar
+import com.example.ui.theme.TikTokPink
 
 class MainActivity : ComponentActivity() {
     private val groupViewModel: GroupAppViewModel by viewModels()
@@ -145,6 +158,7 @@ private fun GroupAppRoot(
     var showAddPersonDialog by remember { mutableStateOf(false) }
     var showAccountSetup by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showDiscoverSearch by rememberSaveable { mutableStateOf(false) }
     var activeStory by remember { mutableStateOf<StoryItemEntity?>(null) }
     var managingGroup by remember { mutableStateOf<GroupRoomEntity?>(null) }
 
@@ -192,24 +206,68 @@ private fun GroupAppRoot(
 
     val groupToManage = managingGroup
     if (groupToManage != null) {
-        val groupMembers = remember(allMemberships, groupToManage.groupId) {
-            allMemberships.filter { it.groupId == groupToManage.groupId }
+        val latestGroup = remember(groups, groupToManage.groupId) {
+            groups.find { it.groupId == groupToManage.groupId } ?: groupToManage
+        }
+        val groupMembers = remember(allMemberships, latestGroup.groupId) {
+            allMemberships.filter { it.groupId == latestGroup.groupId }
         }
         GroupMembersDialog(
-            group = groupToManage,
+            group = latestGroup,
             allPeople = people,
             memberships = groupMembers,
+            onPickPhoto = { uri -> socialViewModel.copyPickedAvatar(uri) },
+            onUpdateGroupInfo = { newName, newAvatarPath ->
+                socialViewModel.updateGroupInfo(latestGroup.groupId, newName, newAvatarPath)
+            },
+            onAddAll = {
+                socialViewModel.addAllPeopleToGroup(latestGroup.groupId)
+            },
             onAddExisting = { user ->
-                socialViewModel.addExistingPersonToGroup(groupToManage.groupId, user)
+                socialViewModel.addExistingPersonToGroup(latestGroup.groupId, user)
             },
             onCreateAndAdd = { name, handle, phone ->
-                socialViewModel.createAndAddPersonToGroup(groupToManage.groupId, name, handle, phone)
+                socialViewModel.createAndAddPersonToGroup(latestGroup.groupId, name, handle, phone)
             },
             onRemoveMember = { memberUid ->
-                socialViewModel.removePersonFromGroup(groupToManage.groupId, memberUid)
+                socialViewModel.removePersonFromGroup(latestGroup.groupId, memberUid)
             },
             onDismiss = { managingGroup = null }
         )
+    }
+
+    if (showDiscoverSearch) {
+        DiscoverSearchScreen(
+            selfProfile = selfProfile,
+            people = people,
+            groups = groups,
+            allMemberships = allMemberships,
+            videos = videos,
+            followedUids = followedUids,
+            onBack = { showDiscoverSearch = false },
+            onToggleFollow = feedViewModel::toggleFollow,
+            onOpenDirectChat = { user ->
+                showDiscoverSearch = false
+                socialViewModel.openDirectChat(user)
+            },
+            onCallUser = { user ->
+                showDiscoverSearch = false
+                socialViewModel.startCallForUser(user)
+            },
+            onOpenGroupChat = { group ->
+                showDiscoverSearch = false
+                socialViewModel.openGroupChat(group)
+            },
+            onManageGroupMembers = { group ->
+                managingGroup = group
+            },
+            onOpenVideosFeed = {
+                showDiscoverSearch = false
+                groupViewModel.selectTab(AppTab.VIDEOS)
+            },
+            onOpenAddPerson = { showAddPersonDialog = true }
+        )
+        return
     }
 
     val storyToView = activeStory
@@ -364,6 +422,16 @@ private fun GroupAppRoot(
                             }
                             AppTab.PROFILE -> {
                                 IconButton(
+                                    onClick = { showDiscoverSearch = true },
+                                    modifier = Modifier.testTag("profile_search_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Search,
+                                        contentDescription = stringResource(R.string.cd_search),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                IconButton(
                                     onClick = {
                                         feedViewModel.refreshCacheSize()
                                         showSettings = true
@@ -402,8 +470,9 @@ private fun GroupAppRoot(
             }
         },
         bottomBar = {
+            val isTikTokChrome = currentTab == AppTab.VIDEOS
             NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = if (isTikTokChrome) TikTokDarkBar else MaterialTheme.colorScheme.surface
             ) {
                 NavigationBarItem(
                     selected = currentTab == AppTab.CHATS,
@@ -415,7 +484,7 @@ private fun GroupAppRoot(
                         )
                     },
                     label = { Text(stringResource(R.string.tab_chats_short)) },
-                    colors = navItemColors(),
+                    colors = navItemColors(isTikTokChrome),
                     modifier = Modifier.testTag("nav_tab_chats")
                 )
 
@@ -429,7 +498,7 @@ private fun GroupAppRoot(
                         )
                     },
                     label = { Text(stringResource(R.string.tab_videos)) },
-                    colors = navItemColors(),
+                    colors = navItemColors(isTikTokChrome),
                     modifier = Modifier.testTag("nav_tab_videos")
                 )
 
@@ -437,13 +506,10 @@ private fun GroupAppRoot(
                     selected = currentTab == AppTab.CAMERA,
                     onClick = { groupViewModel.selectTab(AppTab.CAMERA) },
                     icon = {
-                        Icon(
-                            imageVector = if (currentTab == AppTab.CAMERA) Icons.Filled.AddBox else Icons.Outlined.AddBox,
-                            contentDescription = stringResource(R.string.tab_camera)
-                        )
+                        TikTokCreateButtonIcon(isDarkChrome = isTikTokChrome)
                     },
                     label = { Text(stringResource(R.string.tab_camera)) },
-                    colors = navItemColors(),
+                    colors = navItemColors(isTikTokChrome),
                     modifier = Modifier.testTag("nav_tab_camera")
                 )
 
@@ -457,7 +523,7 @@ private fun GroupAppRoot(
                         )
                     },
                     label = { Text(stringResource(R.string.tab_profile)) },
-                    colors = navItemColors(),
+                    colors = navItemColors(isTikTokChrome),
                     modifier = Modifier.testTag("nav_tab_profile")
                 )
             }
@@ -514,7 +580,8 @@ private fun GroupAppRoot(
                     onToggleFollow = feedViewModel::toggleFollow,
                     onAddComment = feedViewModel::addComment,
                     onDeleteVideo = feedViewModel::deleteVideo,
-                    onOpenCamera = { groupViewModel.selectTab(AppTab.CAMERA) }
+                    onOpenCamera = { groupViewModel.selectTab(AppTab.CAMERA) },
+                    onOpenSearch = { showDiscoverSearch = true }
                 )
 
                 AppTab.CAMERA -> CameraCreateScreen(
@@ -533,6 +600,7 @@ private fun GroupAppRoot(
                 AppTab.PROFILE -> ProfileScreen(
                     selfProfile = selfProfile,
                     myVideos = videos.filter { it.authorUid == (selfProfile?.uid ?: "self_profile") },
+                    likedVideos = videos.filter { it.isLikedBySelf },
                     followingCount = followedUids.size,
                     onEditProfile = { showSelfProfileDialog = true },
                     onOpenAccountSetup = { showAccountSetup = true },
@@ -550,10 +618,62 @@ private fun GroupAppRoot(
 }
 
 @Composable
-private fun navItemColors() = NavigationBarItemDefaults.colors(
-    selectedIconColor = MaterialTheme.colorScheme.primary,
-    selectedTextColor = MaterialTheme.colorScheme.primary,
-    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-    unselectedIconColor = LocalSemanticColors.current.slateBody,
-    unselectedTextColor = LocalSemanticColors.current.slateBody
-)
+private fun TikTokCreateButtonIcon(isDarkChrome: Boolean) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .width(44.dp)
+            .height(28.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = (-3).dp)
+                .width(36.dp)
+                .height(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(TikTokCyan)
+        )
+        Box(
+            modifier = Modifier
+                .offset(x = 3.dp)
+                .width(36.dp)
+                .height(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(TikTokPink)
+        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .width(36.dp)
+                .height(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isDarkChrome) Color.White else TikTokBlack)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Add,
+                contentDescription = stringResource(R.string.tab_camera),
+                tint = if (isDarkChrome) TikTokBlack else Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun navItemColors(isTikTokChrome: Boolean) = if (isTikTokChrome) {
+    NavigationBarItemDefaults.colors(
+        selectedIconColor = Color.White,
+        selectedTextColor = Color.White,
+        indicatorColor = Color.Transparent,
+        unselectedIconColor = Color.White.copy(alpha = 0.62f),
+        unselectedTextColor = Color.White.copy(alpha = 0.62f)
+    )
+} else {
+    NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = LocalSemanticColors.current.slateBody,
+        unselectedTextColor = LocalSemanticColors.current.slateBody
+    )
+}

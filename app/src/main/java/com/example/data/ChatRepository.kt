@@ -41,6 +41,17 @@ class ChatRepository(
     }
 
     suspend fun signOutSelf() {
+        val current = userDao.getSelfOnce()
+        if (current != null && (current.displayName.isNotBlank() || current.handleId.isNotBlank())) {
+            val archiveUid = "acct_${normalizeHandle(current.handleId).ifBlank { UUID.randomUUID().toString().take(8) }}"
+            userDao.upsert(
+                current.copy(
+                    uid = archiveUid,
+                    isSelf = false,
+                    updatedAtMillis = System.currentTimeMillis()
+                )
+            )
+        }
         userDao.deleteSelf()
     }
 
@@ -80,6 +91,12 @@ class ChatRepository(
         return entity
     }
 
+    suspend fun updateGroupInfo(groupId: String, name: String, avatarPath: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        groupDao.updateGroupProfile(groupId = groupId, name = trimmed, avatarPath = avatarPath)
+    }
+
     suspend fun removeGroup(groupId: String) {
         groupDao.deleteById(groupId)
         messageDao.deleteThread(groupThreadId(groupId))
@@ -97,6 +114,12 @@ class ChatRepository(
                 memberPhone = user.phoneNumber
             )
         )
+    }
+
+    suspend fun addAllPeopleToGroup(groupId: String, users: List<UserProfileEntity>) {
+        users.forEach { user ->
+            addExistingUserToGroup(groupId, user)
+        }
     }
 
     suspend fun createAndAddPersonToGroup(

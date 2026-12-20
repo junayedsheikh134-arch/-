@@ -252,9 +252,31 @@ class SocialViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun updateGroupInfo(groupId: String, name: String, avatarPath: String) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            repository.updateGroupInfo(groupId, trimmed, avatarPath)
+            val current = _activeChat.value
+            if (current is ActiveChat.Group && current.group.groupId == groupId) {
+                _activeChat.value = ActiveChat.Group(
+                    current.group.copy(name = trimmed, avatarPath = avatarPath)
+                )
+            }
+        }
+    }
+
     fun addExistingPersonToGroup(groupId: String, user: UserProfileEntity) {
         viewModelScope.launch {
             repository.addExistingUserToGroup(groupId, user)
+        }
+    }
+
+    fun addAllPeopleToGroup(groupId: String) {
+        val all = people.value
+        if (all.isEmpty()) return
+        viewModelScope.launch {
+            repository.addAllPeopleToGroup(groupId, all)
         }
     }
 

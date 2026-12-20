@@ -59,3 +59,12 @@ val ChatReceivedBubble = Color(0xFFFFFFFF)
 val LocalNoticeBg = Color(0xFFFFFBEB)
 val LocalNoticeBorder = Color(0xFFFDE68A)
 val LocalNoticeText = Color(0xFF92400E)
+
+// TikTok-inspired social feed tokens
+val TikTokBlack = Color(0xFF000000)
+val TikTokDarkBar = Color(0xFF0D0D0D)
+val TikTokPink = Color(0xFFFE2C55)
+val TikTokCyan = Color(0xFF25F4EE)
+val TikTokGold = Color(0xFFFACC15)
+val TikTokSurfaceDark = Color(0xFF1A1A1A)
+

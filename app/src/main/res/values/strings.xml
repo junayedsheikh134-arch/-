@@ -249,4 +249,33 @@
     <string name="group_member_added_toast">গ্রুপে সফলভাবে যোগ হয়েছে!</string>
     <string name="group_member_removed_toast">গ্রুপ থেকে বাদ দেওয়া হয়েছে।</string>
     <string name="group_member_count_suffix">জন সদস্য</string>
+
+    <!-- Group Photo Edit & Add All -->
+    <string name="group_edit_photo_label">গ্রুপের ছবি পরিবর্তন</string>
+    <string name="group_name_field_label">গ্রুপের নাম</string>
+    <string name="group_info_saved_toast">গ্রুপের তথ্য ও ছবি আপডেট হয়েছে!</string>
+    <string name="btn_add_all_to_group">সবাইকে অ্যাড</string>
+    <string name="group_all_added_toast">সব সংরক্ষিত আইডি গ্রুপে যোগ হয়েছে!</string>
+    <string name="btn_save_group_info">সেভ</string>
+
+    <!-- TikTok Feed, Tabs & Global Search -->
+    <string name="feed_tab_following">ফলোয়িং</string>
+    <string name="feed_tab_for_you">আপনার জন্য</string>
+    <string name="feed_following_empty">যাদের ফলো করেছেন তাদের ভিডিও এখানে দেখাবে।</string>
+    <string name="feed_original_sound">মূল সাউন্ড —</string>
+    <string name="label_bookmark">সেভ</string>
+    <string name="label_saved">সেভড</string>
+    <string name="discover_title">আইডি ও কন্টেন্ট সার্চ</string>
+    <string name="discover_search_hint">যেকোনো @আইডি, নাম, গ্রুপ বা ভিডিও খুঁজুন…</string>
+    <string name="discover_section_ids">আইডি ও মানুষ</string>
+    <string name="discover_section_groups">গ্রুপসমূহ</string>
+    <string name="discover_section_videos">ভিডিওসমূহ</string>
+    <string name="discover_empty_prompt">যেকোনো ব্যক্তির নাম, @আইডি বা ফোন নম্বর লিখে সার্চ করুন।</string>
+    <string name="discover_local_note">দ্রষ্টব্য: এই অ্যাপে লোকাল মোডে সব অ্যাকাউন্ট ও আইডি এই ডিভাইসে সংরক্ষিত থাকে।</string>
+    <string name="profile_tab_videos">ভিডিও</string>
+    <string name="profile_tab_liked">পছন্দের</string>
+    <string name="profile_no_liked_videos">এখনো কোনো ভিডিও লাইক করেননি।</string>
+    <string name="stat_likes">লাইক</string>
+    <string name="badge_self_you">আপনি</string>
+    <string name="account_search_hint_banner">অ্যাকাউন্ট খুললে তা সার্চে সহজেই খুঁজে পাওয়া যাবে।</string>
 </resources>

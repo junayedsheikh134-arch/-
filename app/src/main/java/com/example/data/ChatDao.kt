@@ -20,6 +20,9 @@ interface UserProfileDao {
     @Query("DELETE FROM user_profiles WHERE uid = :uid AND isSelf = 0")
     suspend fun deleteByUid(uid: String)
 
+    @Query("SELECT * FROM user_profiles WHERE isSelf = 1 LIMIT 1")
+    suspend fun getSelfOnce(): UserProfileEntity?
+
     @Query("DELETE FROM user_profiles WHERE isSelf = 1")
     suspend fun deleteSelf()
 }
@@ -31,6 +34,9 @@ interface GroupRoomDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(group: GroupRoomEntity)
+
+    @Query("UPDATE group_rooms SET name = :name, avatarPath = :avatarPath WHERE groupId = :groupId")
+    suspend fun updateGroupProfile(groupId: String, name: String, avatarPath: String)
 
     @Query("DELETE FROM group_rooms WHERE groupId = :groupId")
     suspend fun deleteById(groupId: String)

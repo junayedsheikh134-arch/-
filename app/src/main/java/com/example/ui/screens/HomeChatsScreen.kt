@@ -533,12 +533,19 @@ private fun GroupRowCard(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            UserAvatar(
-                displayName = group.name,
-                avatarPath = group.avatarPath,
-                size = 48.dp,
-                isGroup = true
-            )
+            Box(
+                modifier = Modifier
+                    .clickable(onClick = onAddMember)
+                    .testTag("edit_group_avatar_${group.groupId}")
+            ) {
+                UserAvatar(
+                    displayName = group.name,
+                    avatarPath = group.avatarPath,
+                    size = 48.dp,
+                    isGroup = true,
+                    contentDescription = stringResource(R.string.group_edit_photo_label)
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
